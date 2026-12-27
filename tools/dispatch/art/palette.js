@@ -12,7 +12,7 @@ export const PALETTE = [
 
 export const ART_LAYOUTS = {
   desktop: {
-    width: 720, height: 560,
+    width: 480, height: 560,
     operative: { x: 79, y: 30 },
     route: [[104, 74], [134, 104], [390, 104], [438, 144], [438, 420], [366, 462], [220, 462]],
   },
