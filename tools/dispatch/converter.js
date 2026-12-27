@@ -1,4 +1,33 @@
 import { canAvif, defaultFormat, EXT, isTgz, kind, MIME, outputName, stem, targets } from './formats.js';
+import heicUrl from './vendor/heic2any.min.js?url';
+import lameUrl from './vendor/lame.min.js?url';
+import pdfLibUrl from './vendor/pdf-lib.min.js?url';
+import pdfUrl from './vendor/pdf.min.mjs?url';
+import pdfWorkerUrl from './vendor/pdf.worker.min.mjs?url';
+import zipUrl from './vendor/jszip.min.js?url';
+import utifUrl from './vendor/utif.js?url';
+import pakoUrl from './vendor/pako.min.js?url';
+import mammothUrl from './vendor/mammoth.min.js?url';
+import xlsxUrl from './vendor/xlsx.min.js?url';
+import gifencUrl from './vendor/gifenc.mjs?url';
+import markedUrl from './vendor/marked.min.js?url';
+import tracerUrl from './vendor/imagetracer.js?url';
+import yamlUrl from './vendor/js-yaml.min.js?url';
+import fontkitUrl from './vendor/fontkit.umd.min.js?url';
+import regularFontUrl from './vendor/NotoSans-Regular.ttf?url';
+import japaneseFontUrl from './vendor/NotoSansCJKjp-Regular.otf?url';
+import ffmpegCoreUrl from './vendor/ffmpeg-core.js?url';
+import ffmpegWasmUrl from './vendor/ffmpeg-core.wasm?url';
+
+const ASSET_URLS = {
+  'heic2any.min.js': heicUrl, 'lame.min.js': lameUrl, 'pdf-lib.min.js': pdfLibUrl,
+  'pdf.min.mjs': pdfUrl, 'pdf.worker.min.mjs': pdfWorkerUrl, 'jszip.min.js': zipUrl,
+  'utif.js': utifUrl, 'pako.min.js': pakoUrl, 'mammoth.min.js': mammothUrl,
+  'xlsx.min.js': xlsxUrl, 'gifenc.mjs': gifencUrl, 'marked.min.js': markedUrl,
+  'imagetracer.js': tracerUrl, 'js-yaml.min.js': yamlUrl, 'fontkit.umd.min.js': fontkitUrl,
+  'NotoSans-Regular.ttf': regularFontUrl, 'NotoSansCJKjp-Regular.otf': japaneseFontUrl,
+  'ffmpeg-core.js': ffmpegCoreUrl, 'ffmpeg-core.wasm': ffmpegWasmUrl,
+};
 
 export const MAX_FILE_BYTES = 500 * 1024 * 1024;
 export const MAX_VIDEO_FRAMES = 120;
@@ -7,12 +36,12 @@ const MAX_ARCHIVE_FILES = 1000;
 const MAX_EXPANDED_BYTES = 1024 * 1024 * 1024;
 const scripts = new Map();
 const modules = new Map();
-const vendor = name => new URL(`./vendor/${name}`, globalThis.DISPATCH_VENDOR_BASE || import.meta.url).href;
+const vendor = name => globalThis.DISPATCH_VENDOR_BASE ? new URL(`./vendor/${name}`, globalThis.DISPATCH_VENDOR_BASE).href : ASSET_URLS[name];
 
 function script(name) {
   if (!scripts.has(name)) scripts.set(name, new Promise((resolve, reject) => {
     const element = document.createElement('script');
-    element.src = vendor(name);
+    element.src = new URL(/* @vite-ignore */ vendor(name), import.meta.url).href;
     element.onload = resolve;
     element.onerror = () => { scripts.delete(name); reject(new Error(`Could not load the ${name.replace(/\..*/, '')} engine.`)); };
     document.head.append(element);
