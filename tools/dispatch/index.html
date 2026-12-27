@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090e17">
+  <meta name="description" content="Jae's Dispatch converts images, video, audio, documents, spreadsheets and archives privately in your browser, delivered by secret rooftop drainpipe.">
+  <title>Jae's Dispatch — files delivered by drainpipe</title>
+  <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+  <link rel="stylesheet" href="./dispatch.css">
+</head>
+<body>
+  <a class="skip" href="#operations">Skip to converter</a>
+  <header class="masthead">
+    <a class="home" href="/" aria-label="JaeSwift home">JAESWIFT</a>
+    <p>LOCAL COURIER · NO UPLOADS</p>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">Jae's Dispatch</h1>
+      <p>Your files, sent through the city's secret plumbing. Converted on your device, never uploaded.</p>
+    </section>
+    <section class="scene-shell" aria-label="Night courier route">
+      <canvas id="scene" width="480" height="600" aria-label="A rooftop operative sends a capsule down a drainpipe to a lit apartment window">
+        Your capsule travels from the rooftop to the receiving window after conversion.
+      </canvas>
+      <p class="scene-caption" id="scene-caption">ORDINARY DRAINPIPE. EXTRAORDINARY ERRANDS.</p>
+    </section>
+    <section class="operations" id="operations" aria-labelledby="operations-title">
+      <h2 id="operations-title">Prepare a dispatch</h2>
+      <label class="chute" id="chute" for="pick" tabindex="0" role="button" aria-controls="pick">
+        <span class="chute-title">DROP FILES AT THE ROOFTOP</span>
+        <span>or choose files · up to 500 MB each</span>
+      </label>
+      <input id="pick" type="file" multiple aria-describedby="file-limits">
+      <p class="limits" id="file-limits">Up to 500 MB per file. PDF: 100 pages. GIF: first 20 seconds. JPEG frames: one per second, up to 120. Archives: 1,000 files or 1 GB expanded. Large conversions depend on your device's memory.</p>
+      <div id="staged" aria-label="Files ready to send"></div>
+      <button class="send" id="send" type="button" disabled>SEND BY DRAINPIPE</button>
+      <p id="status" role="status" aria-live="polite">Awaiting your first dispatch.</p>
+    </section>
+    <section class="delivered" id="delivered" aria-labelledby="delivered-title">
+      <h2 id="delivered-title">Delivered</h2>
+      <p id="empty-delivery">The receiving window is waiting.</p>
+      <div id="results"></div>
+      <button id="download-all" type="button" hidden>DOWNLOAD ALL AS ZIP</button>
+      <button id="clear-results" type="button" hidden>CLEAR DELIVERIES</button>
+    </section>
+    <section class="notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">Private by design</h2>
+      <p>Conversion happens in your browser. Your files never leave your device; no account, watermark or upload. Heavy video and less common audio formats download the conversion engine only when needed.</p>
+      <details><summary>What can it convert?</summary><p>Common images, MP4/MOV/WebM/MKV/AVI video, MP3/WAV/M4A/FLAC/OGG/Opus audio, PDF and office documents, spreadsheets, JSON/YAML/XML, subtitles, TTF/OTF/WOFF fonts and ZIP/TAR archives. Unsupported files can be packed into ZIP. Complex documents become simplified editable documents; scanned PDFs convert best to images. GIF and frame extraction use the start of the video.</p></details>
+      <details><summary>Why five seconds?</summary><p>Every capsule gets a short journey through the pipe. If the conversion takes longer, it waits in the hidden pressure chamber. The download arrives only when the real conversion has finished.</p></details>
+    </section>
+  </main>
+  <footer><p>Jae's Dispatch · built for quiet errands</p></footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
