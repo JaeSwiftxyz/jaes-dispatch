@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 import { PALETTE } from './palette.js';
+import { buildEngineArt } from './engine-art.js';
 
 const output = fileURLToPath(new URL('../assets/', import.meta.url));
 fs.mkdirSync(output, { recursive: true });
@@ -234,4 +235,7 @@ fireEscape(block); rooftop(block); street(block);
 fs.writeFileSync(path.join(output, 'block.png'), png(block));
 fs.writeFileSync(path.join(output, 'operative.png'), png(operativeSheet()));
 fs.writeFileSync(path.join(output, 'capsule.png'), png(capsuleSheet()));
-console.log('Generated block.png, operative.png and capsule.png with a fixed pixel palette.');
+const engines = buildEngineArt({ canvas, rect, line, poly, ellipse, pixel, png, C, rgba, noise });
+fs.writeFileSync(path.join(output, 'engine.png'), png(engines.desktop));
+fs.writeFileSync(path.join(output, 'engine-portrait.png'), png(engines.portrait));
+console.log('Generated block.png, engine.png, engine-portrait.png, operative.png and capsule.png with a fixed pixel palette.');

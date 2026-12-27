@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import config from '../../../vite.config.js';
 const TOOLS = [{ id: 'dispatch', name: "Jae's Dispatch", href: '/tools/dispatch/', live: true }];
 
-const root = `${process.cwd()}/`;
-const entry = path.join(root, 'tools/dispatch/index.html');
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const entry = path.join(root, 'tools/dispatch/index.html').replace('/tools/tools/', '/tools/');
 
 describe('Dispatch build entry', () => {
   it('is a Vite multi-page entry at the public tools route', () => {
@@ -20,6 +20,11 @@ describe('Dispatch build entry', () => {
     expect(html).toContain('type="file"');
     expect(html).toContain('id="send"');
     expect(html).toContain('id="delivered"');
+    expect(html).toContain('class="engine-hero"');
+    expect(html).toContain('class="operations"');
+    expect(html).toContain('class="delivered"');
+    expect(html).toContain('class="notes"');
+    expect(html).toContain('DROP FILES ON THE INTAKE BELT');
     expect(TOOLS.find(tool => tool.id === 'dispatch')).toMatchObject({
       name: "Jae's Dispatch",
       href: '/tools/dispatch/',

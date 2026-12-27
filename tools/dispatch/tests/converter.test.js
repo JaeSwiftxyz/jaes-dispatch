@@ -1,25 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import path from 'node:path';
 import { defaultFormat, kind, outputName, targets } from '../formats.js';
 import { convert, loadZip, MAX_FILE_BYTES, MAX_VIDEO_FRAMES } from '../converter.js';
 
 const file = (name, contents = 'fixture', type = '') => new File([contents], name, { type });
 
 beforeEach(() => {
-  globalThis.DISPATCH_VENDOR_BASE = new URL('../', new URL('file:///tools/dispatch/tests/converter.test.js'));
   document.head.innerHTML = '';
   vi.spyOn(document.head, 'append').mockImplementation(element => {
     HTMLElement.prototype.append.call(document.head, element);
     if (element.tagName === 'SCRIPT') {
-      const source = fs.readFileSync(path.join(process.cwd(), new URL(element.src).pathname), 'utf8');
+      const source = fs.readFileSync(`.${new URL(element.src).pathname}`, 'utf8');
       vm.runInThisContext(source, { filename: element.src });
       queueMicrotask(() => element.dispatchEvent(new Event('load')));
     }
     return element;
   });
-  vi.stubGlobal('fetch', vi.fn(async url => new Response(fs.readFileSync(`.${new URL(url).pathname}`))));
+  vi.stubGlobal('fetch', vi.fn(async url => new Response(fs.readFileSync(`.${new URL(url, 'http://localhost').pathname}`))));
   vi.spyOn(window, 'Image').mockImplementation(function () {
     this.decode = () => Promise.reject(new Error('No image pixels in jsdom'));
     return this;
