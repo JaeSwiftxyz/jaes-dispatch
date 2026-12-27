@@ -14,7 +14,7 @@ function render(state = queue.snapshot()) {
   const focus = focused?.id || (focused?.dataset.format ? `format-${focused.dataset.format}` : focused?.dataset.remove ? `remove-${focused.dataset.remove}` : focused?.getAttribute('href'));
   if (progressOnly) {
     const active = state.jobs.filter(job => !['delivered', 'failed'].includes(job.state)).length;
-    $('status').textContent = `${active} capsule${active === 1 ? '' : 's'} in the machine${state.progress !== null ? ` · converting ${state.progress}%` : ''}.`;
+    $('status').textContent = `${active} capsule${active === 1 ? '' : 's'} in the pipe${state.progress !== null ? ` · converting ${state.progress}%` : ''}.`;
     return;
   }
   $('staged').innerHTML = [...state.staged, ...state.jobs.filter(job => job.state !== 'delivered')].map(job => {
@@ -27,11 +27,11 @@ function render(state = queue.snapshot()) {
     </div>`;
   }).join('');
   $('send').disabled = !state.staged.some(job => job.format);
-  $('send').textContent = state.staged.length > 1 ? `SEND ${state.staged.length} FILES THROUGH THE ENGINE` : 'START THE ENGINE';
+  $('send').textContent = state.staged.length > 1 ? `SEND ${state.staged.length} FILES BY DRAINPIPE` : 'SEND BY DRAINPIPE';
   const active = state.jobs.filter(job => !['delivered', 'failed'].includes(job.state)).length;
   const failed = state.jobs.filter(job => job.state === 'failed').length;
-  $('status').textContent = active ? `${active} capsule${active === 1 ? '' : 's'} in the machine${state.progress !== null ? ` · converting ${state.progress}%` : ''}.` : failed ? `${failed} dispatch${failed === 1 ? '' : 'es'} returned to sender.` : state.results.length ? `${state.results.length} deliver${state.results.length === 1 ? 'y' : 'ies'} ready.` : 'The machine is standing by.';
-  $('scene-caption').textContent = active ? 'ENGINE RUNNING · KEEP THIS WINDOW OPEN' : 'INTAKE · PROCESS · DELIVER';
+  $('status').textContent = active ? `${active} capsule${active === 1 ? '' : 's'} in the pipe${state.progress !== null ? ` · converting ${state.progress}%` : ''}.` : failed ? `${failed} dispatch${failed === 1 ? '' : 'es'} returned to sender.` : state.results.length ? `${state.results.length} deliver${state.results.length === 1 ? 'y' : 'ies'} ready.` : 'Awaiting your first dispatch.';
+  $('scene-caption').textContent = active ? 'COURIER IN TRANSIT · KEEP THIS WINDOW OPEN' : 'ORDINARY DRAINPIPE. EXTRAORDINARY ERRANDS.';
   $('empty-delivery').hidden = state.results.length > 0;
   $('results').innerHTML = state.results.map(result => `<div class="result-row"><div class="file-meta"><span>${escapeHtml(result.name)}</span><span class="result-meta">${escapeHtml(result.original)} · ${formatBytes(result.inputSize)} → ${formatBytes(result.blob.size)}${result.count ? ` · ${result.count} ${escapeHtml(result.what)}, zipped` : ''}</span></div><a href="${result.url}" download="${escapeHtml(result.name)}">DOWNLOAD</a></div>`).join('');
   $('download-all').hidden = state.results.length < 2;

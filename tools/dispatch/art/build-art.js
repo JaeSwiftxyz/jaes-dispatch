@@ -4,7 +4,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
 import { PALETTE } from './palette.js';
-import { buildEngineArt } from './engine-art.js';
 
 const output = fileURLToPath(new URL('../assets/', import.meta.url));
 fs.mkdirSync(output, { recursive: true });
@@ -55,12 +54,12 @@ function png(image) {
 }
 
 function skyline(image) {
-  rect(image, 0, 0, 480, 560, C[1]);
+  rect(image, 0, 0, 720, 560, C[1]);
   for (let y = 0; y < 340; y++) {
     const mix = y / 340, colour = [Math.round(11 + 12 * mix), Math.round(17 + 18 * mix), Math.round(29 + 22 * mix), 255];
-    rect(image, 0, y, 480, 1, colour);
+    rect(image, 0, y, 720, 1, colour);
   }
-  for (let index = 0; index < 56; index++) { const x = random() * 480, y = random() * 110; pixel(image, x, y, rgba('#5f798d', 50 + random() * 80)); }
+  for (let index = 0; index < 90; index++) { const x = random() * 720, y = random() * 110; pixel(image, x, y, rgba('#5f798d', 50 + random() * 80)); }
   for (let layer = 0; layer < 3; layer++) {
     let x = -12;
     while (x < 490) {
@@ -76,7 +75,7 @@ function skyline(image) {
     }
   }
   // Soft city haze is deliberately stepped into broad bands, not a smooth digital gradient.
-  rect(image, 0, 266, 480, 4, rgba('#526575', 14)); rect(image, 0, 276, 480, 3, rgba('#526575', 11));
+  rect(image, 0, 266, 720, 4, rgba('#526575', 14)); rect(image, 0, 276, 720, 3, rgba('#526575', 11));
 }
 
 function masonry(image) {
@@ -184,8 +183,8 @@ function rooftop(image) {
 }
 
 function street(image) {
-  rect(image, 0, 534, 480, 26, C[10]); rect(image, 0, 534, 480, 2, C[17]); rect(image, 0, 540, 480, 20, C[12]);
-  for (let index = 0; index < 48; index++) { const x = random() * 480, y = 543 + random() * 16; rect(image, x, y, 4 + random() * 17, 1, rgba(index % 5 === 0 ? '#d7a15b' : '#628392', 20 + random() * 50)); }
+  rect(image, 0, 534, 720, 26, C[10]); rect(image, 0, 534, 720, 2, C[17]); rect(image, 0, 540, 720, 20, C[12]);
+  for (let index = 0; index < 72; index++) { const x = random() * 720, y = 543 + random() * 16; rect(image, x, y, 4 + random() * 17, 1, rgba(index % 5 === 0 ? '#d7a15b' : '#628392', 20 + random() * 50)); }
   rect(image, 211, 536, 24, 20, rgba('#d7a15b', 14)); rect(image, 215, 539, 14, 17, rgba('#d7a15b', 15));
   // Bollard and discarded delivery crate.
   rect(image, 30, 509, 7, 29, C[9]); rect(image, 29, 509, 9, 3, C[17]); rect(image, 31, 514, 5, 4, C[33]);
@@ -226,7 +225,7 @@ function capsuleSheet() {
   return image;
 }
 
-const block = canvas(480, 560);
+const block = canvas(720, 560);
 skyline(block); masonry(block);
 const windows = [[86, 164], [166, 164], [252, 164], [343, 164], [86, 302], [166, 302], [252, 302], [343, 302], [86, 438], [166, 438], [252, 438], [343, 438]];
 windows.forEach(([x, y], index) => windowFrame(block, x, y, [0, 3, 7, 8, 9].includes(index), index));
@@ -235,7 +234,4 @@ fireEscape(block); rooftop(block); street(block);
 fs.writeFileSync(path.join(output, 'block.png'), png(block));
 fs.writeFileSync(path.join(output, 'operative.png'), png(operativeSheet()));
 fs.writeFileSync(path.join(output, 'capsule.png'), png(capsuleSheet()));
-const engines = buildEngineArt({ canvas, rect, line, poly, ellipse, pixel, png, C, rgba, noise });
-fs.writeFileSync(path.join(output, 'engine.png'), png(engines.desktop));
-fs.writeFileSync(path.join(output, 'engine-portrait.png'), png(engines.portrait));
-console.log('Generated block.png, engine.png, engine-portrait.png, operative.png and capsule.png with a fixed pixel palette.');
+console.log('Generated block.png, operative.png and capsule.png with a fixed pixel palette.');

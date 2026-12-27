@@ -1,65 +1,48 @@
 import { buildRoute, CapsuleJourney } from './route.js';
 import { ART_LAYOUTS } from './art/palette.js';
-import engineUrl from './assets/engine.png?url';
-import portraitEngineUrl from './assets/engine-portrait.png?url';
+import blockUrl from './assets/block.png?url';
+import operativeUrl from './assets/operative.png?url';
 import capsuleUrl from './assets/capsule.png?url';
 
 function loadImage(source) { const image = new Image(); image.src = source; return image; }
-const engine = loadImage(engineUrl), portraitEngine = loadImage(portraitEngineUrl), capsule = loadImage(capsuleUrl);
-for (const image of [engine, portraitEngine, capsule]) image.addEventListener('load', () => drawCurrent?.());
+const block = loadImage(blockUrl), operative = loadImage(operativeUrl), capsule = loadImage(capsuleUrl);
+for (const image of [block, operative, capsule]) image.addEventListener('load', () => drawCurrent?.());
 
-function drawGear(context, x, y, radius, teeth, angle, colour, hub) {
-  context.save(); context.translate(x, y); context.rotate(angle);
-  context.fillStyle = '#0a1218';
-  for (let tooth = 0; tooth < teeth; tooth++) {
-    context.save(); context.rotate(tooth / teeth * Math.PI * 2);
-    context.fillRect(-3, -radius - 4, 6, 8); context.restore();
+function drawPipe(context, route, time) {
+  const line = (width, colour, offsetX = 0, offsetY = 0) => {
+    context.strokeStyle = colour; context.lineWidth = width; context.lineJoin = 'round'; context.lineCap = 'round';
+    context.beginPath(); route.points.forEach((point, index) => index ? context.lineTo(point.x + offsetX, point.y + offsetY) : context.moveTo(point.x + offsetX, point.y + offsetY)); context.stroke();
+  };
+  line(15, 'rgba(3,8,12,.65)', 4, 3); line(13, '#091118'); line(10, '#405662'); line(7, '#263d49'); line(2, '#819399', -1, -2);
+  for (let index = 18; index < route.points.length - 8; index += 25) {
+    const point = route.points[index]; context.save(); context.translate(Math.round(point.x), Math.round(point.y)); context.rotate(point.angle);
+    context.fillStyle = '#101c25'; context.fillRect(-3, -9, 6, 18); context.fillStyle = '#72848b'; context.fillRect(-2, -8, 3, 16);
+    context.fillStyle = '#253a44'; context.fillRect(1, -8, 2, 16); context.fillStyle = '#a2afb0'; context.fillRect(-1, -6, 1, 2); context.fillRect(-1, 5, 1, 2);
+    context.fillStyle = '#0a151c'; context.fillRect(-5, -11, 2, 3); context.fillRect(-5, 9, 2, 3); context.restore();
   }
-  context.beginPath(); context.arc(0, 0, radius, 0, Math.PI * 2); context.fillStyle = colour; context.fill();
-  context.beginPath(); context.arc(0, 0, radius - 5, 0, Math.PI * 2); context.fillStyle = '#293b42'; context.fill();
-  context.strokeStyle = colour; context.lineWidth = 4;
-  for (let spoke = 0; spoke < 6; spoke++) { const a = spoke / 6 * Math.PI * 2; context.beginPath(); context.moveTo(0, 0); context.lineTo(Math.cos(a) * (radius - 8), Math.sin(a) * (radius - 8)); context.stroke(); }
-  context.beginPath(); context.arc(0, 0, 9, 0, Math.PI * 2); context.fillStyle = hub; context.fill();
-  context.beginPath(); context.arc(-2, -2, 4, 0, Math.PI * 2); context.fillStyle = '#c3c6a1'; context.fill();
-  context.restore();
-}
-
-function drawBelt(context, route, time) {
-  const first = route.points[0], last = route.points.at(-1);
-  context.strokeStyle = '#0a131b'; context.lineWidth = 8; context.beginPath(); context.moveTo(first.x - 32, first.y); context.lineTo(first.x + 185, first.y); context.stroke();
-  context.fillStyle = '#7d9994';
-  for (let x = -32 + (time * 26 % 20); x < 190; x += 20) context.fillRect(first.x + x, first.y - 4, 8, 3);
-  // A tiny intake guide rail ties the moving belt to the engine's hopper.
-  context.strokeStyle = '#75908d'; context.lineWidth = 2; context.beginPath(); context.moveTo(first.x - 32, first.y - 12); context.lineTo(first.x + 185, first.y - 12); context.stroke();
-  if (last) { /* Geometry remains scene-owned; no converter knowledge here. */ }
-}
-
-function drawChamber(context, active, time, portrait) {
-  const x = portrait ? 363 : 610, y = portrait ? 350 : 382;
-  if (!active) return;
-  context.save(); context.globalAlpha = .12 + Math.sin(time * 4) * .025;
-  const glow = context.createRadialGradient(x, y, 10, x, y, portrait ? 95 : 140);
-  glow.addColorStop(0, '#c7e99c'); glow.addColorStop(1, 'rgba(184,245,90,0)');
-  context.fillStyle = glow; context.fillRect(x - 150, y - 130, 300, 260); context.restore();
-}
-
-function drawCapsule(context, point, failed) {
-  context.save(); context.translate(Math.round(point.x), Math.round(point.y)); context.rotate(point.angle);
-  context.globalAlpha = .16; context.fillStyle = failed ? '#f07772' : '#b8f55a'; context.fillRect(-17, -10, 34, 20); context.globalAlpha = 1;
-  if (capsule.complete && capsule.naturalWidth) context.drawImage(capsule, -16, -8);
-  else { context.fillStyle = failed ? '#f07772' : '#b8f55a'; context.fillRect(-7, -3, 14, 6); }
-  if (failed) { context.fillStyle = '#f07772'; context.fillRect(-6, -3, 12, 6); }
-  context.restore();
+  const point = route.points.find(item => item.distance >= route.holdStart);
+  context.strokeStyle = time ? '#86b898' : '#31494f'; context.lineWidth = 1;
+  context.beginPath(); context.ellipse(point.x, point.y, 11, 11, 0, 0, Math.PI * 2); context.stroke();
+  context.fillStyle = time ? '#b8f55a' : '#375057'; context.fillRect(point.x + 11, point.y - 1, 2, 2);
 }
 
 function drawReceiver(context, active, time, portrait) {
   if (!active) return;
-  const x = portrait ? 608 : 1030, y = portrait ? 524 : 600;
-  context.save(); context.globalAlpha = .13 + Math.sin(time * 4) * .025;
-  const gradient = context.createRadialGradient(x, y - 12, 2, x, y - 12, 68);
+  const x = portrait ? 132 : 220, y = portrait ? 522 : 462;
+  context.save(); context.globalAlpha = .1 + Math.sin(time * 4) * .025;
+  const gradient = context.createRadialGradient(x, y - 8, 2, x, y - 8, 54);
   gradient.addColorStop(0, '#ffe4a2'); gradient.addColorStop(1, 'rgba(255,196,108,0)');
-  context.fillStyle = gradient; context.fillRect(x - 72, y - 74, 144, 118); context.restore();
-  context.fillStyle = '#d7a15b'; context.fillRect(x - 9, y - 4, 18, 2);
+  context.fillStyle = gradient; context.fillRect(x - 56, y - 62, 112, 108); context.restore();
+  context.fillStyle = '#d7a15b'; context.fillRect(x - 7, y - 4, 15, 2);
+}
+
+function drawCapsule(context, point, failed) {
+  context.save(); context.translate(Math.round(point.x), Math.round(point.y)); context.rotate(point.angle);
+  context.globalAlpha = .12; context.fillStyle = failed ? '#f07772' : '#b8f55a'; context.fillRect(-15, -10, 30, 20); context.globalAlpha = 1;
+  if (capsule.complete && capsule.naturalWidth) context.drawImage(capsule, -16, -8);
+  else { context.fillStyle = failed ? '#f07772' : '#b8f55a'; context.fillRect(-7, -3, 14, 6); }
+  if (failed) { context.fillStyle = '#f07772'; context.fillRect(-6, -3, 12, 6); }
+  context.restore();
 }
 
 let drawCurrent;
@@ -67,7 +50,7 @@ let drawCurrent;
 export function createScene(canvas, { reducedMotion = false, autoStart = true } = {}) {
   const context = canvas.getContext('2d'), journeys = new Set();
   let route, raf = 0, previous = 0, time = 0, destroyed = false, hidden = document.hidden, mode, layout;
-  const dust = Array.from({ length: 36 }, (_, index) => ({ x: index * 71 % 1200, y: index * 113 % 760, speed: 4 + index % 4 }));
+  const rain = Array.from({ length: 135 }, (_, index) => ({ x: index * 71 % 480, y: index * 113 % 620, speed: 100 + index % 7 * 20, length: 4 + index % 5 * 2 }));
 
   function resize() {
     const nextMode = innerWidth < 700 ? 'portrait' : 'desktop';
@@ -81,29 +64,28 @@ export function createScene(canvas, { reducedMotion = false, autoStart = true } 
 
   function draw() {
     context.clearRect(0, 0, canvas.width, canvas.height);
-    const plate = mode === 'portrait' ? portraitEngine : engine;
-    if (plate.complete && plate.naturalWidth) context.drawImage(plate, 0, 0, canvas.width, canvas.height);
-    else { context.fillStyle = '#101827'; context.fillRect(0, 0, canvas.width, canvas.height); }
-    const active = journeys.size > 0;
-    drawChamber(context, active, time, mode === 'portrait');
-    // Static plate gears get moving hubs/teeth at the same positions as the painted chamber.
-    const scale = mode === 'portrait' ? .6 : 1;
-    drawGear(context, mode === 'portrait' ? 341 : 568, mode === 'portrait' ? 382 : 382, 42 * scale, 16, time * .32, '#ad8352', '#d7a15b');
-    drawGear(context, mode === 'portrait' ? 393 : 655, mode === 'portrait' ? 375 : 375, 31 * scale, 13, -time * .45, '#d7a15b', '#e3b779');
-    drawGear(context, mode === 'portrait' ? 422 : 704, mode === 'portrait' ? 414 : 414, 22 * scale, 10, time * .65, '#6a8584', '#a8b7a5');
-    drawGear(context, mode === 'portrait' ? 505 : 842, mode === 'portrait' ? 395 : 395, 75 * scale, 22, -time * .2, '#b88955', '#d7a15b');
-    if (active) drawBelt(context, route, time);
+    if (block.complete && block.naturalWidth) {
+      if (mode === 'portrait') context.drawImage(block, 0, 0, 480, 560, 0, 0, 480, 620);
+      else context.drawImage(block, 0, 0);
+    } else { context.fillStyle = '#101827'; context.fillRect(0, 0, canvas.width, canvas.height); }
+    drawPipe(context, route, journeys.size);
     if (!reducedMotion && !hidden) {
-      context.fillStyle = '#84958b';
-      for (const mote of dust) { const y = (mote.y - time * mote.speed + 760) % 760; context.globalAlpha = .14 + (mote.x % 3) * .04; context.fillRect(mote.x, y, 1, 1); }
-      context.globalAlpha = 1;
+      context.lineWidth = 1;
+      for (const drop of rain) {
+        const y = (drop.y + time * drop.speed) % canvas.height;
+        context.strokeStyle = drop.length > 9 ? '#526b7b' : '#314c61'; context.beginPath(); context.moveTo(drop.x, y); context.lineTo(drop.x - 2, y + drop.length); context.stroke();
+        if (y > 535 && drop.x % 3 === 0) { context.strokeStyle = '#6f8790'; context.beginPath(); context.moveTo(drop.x - 2, y); context.lineTo(drop.x + 2, y); context.stroke(); }
+      }
     }
+    const anyTravelling = [...journeys].some(journey => journey.state !== 'failed');
+    const frame = anyTravelling ? time % 1.5 < .55 ? 1 : 2 : 0;
+    if (operative.complete && operative.naturalWidth) context.drawImage(operative, frame * 48, 0, 48, 48, layout.operative.x, layout.operative.y, 48, 48);
     for (const journey of journeys) if (journey.state !== 'done') drawCapsule(context, journey.position, journey.state === 'failed');
-    drawReceiver(context, active, time, mode === 'portrait');
-    context.fillStyle = '#8b9d9d'; context.font = `${mode === 'portrait' ? 12 : 10}px monospace`;
-    context.fillText('INTAKE', mode === 'portrait' ? 76 : 96, mode === 'portrait' ? 340 : 578);
-    context.fillStyle = active ? '#b8f55a' : '#71847e'; context.fillText('PRESSURE', mode === 'portrait' ? 482 : 777, mode === 'portrait' ? 448 : 555);
-    context.fillStyle = '#d7a15b'; context.fillText('DELIVERY', mode === 'portrait' ? 580 : 1004, mode === 'portrait' ? 555 : 625);
+    drawReceiver(context, anyTravelling, time, mode === 'portrait');
+    context.fillStyle = '#6f8790'; context.font = '9px monospace'; context.fillText('INTAKE  /  07', mode === 'portrait' ? 36 : 66, mode === 'portrait' ? 88 : 102);
+    const chamber = route.points.find(point => point.distance >= route.holdStart);
+    context.fillStyle = anyTravelling ? '#b8f55a' : '#647b82'; context.fillText('PRESSURE', chamber.x - 50, chamber.y - 14);
+    context.fillStyle = '#d7a15b'; context.fillText('RECEIVER', mode === 'portrait' ? 108 : 191, mode === 'portrait' ? 560 : 496);
   }
   drawCurrent = () => { if (route) draw(); };
 
